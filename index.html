@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan PAI Ceria Kelas 4</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Lucide Icons untuk ikon yang bersih dan modern -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Background lebih cerah */
+        }
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .btn-primary {
+            background-image: linear-gradient(to right, #4CAF50 0%, #8BC34A 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px #388E3C;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 2px #388E3C;
+            transform: translateY(2px);
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #f3f3f3;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #FFC107; /* Warna kuning cerah */
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="app" class="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl p-6 md:p-10">
+
+        <!-- HEADER APLIKASI -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-blue-500 mb-2">
+                Petualangan PAI Ceria
+            </h1>
+            <p class="text-xl text-gray-600">Kelas 4 SD/MI - Mari Belajar dan Bermain!</p>
+        </header>
+
+        <!-- AREA UTAMA: Dashboard & Materi -->
+        <div id="main-view">
+            <h2 class="text-3xl font-bold text-gray-700 mb-6 border-b-4 border-yellow-400 pb-2">Jelajahi 5 Dunia Ilmu PAI!</h2>
+
+            <div id="card-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Cards Materi (Akan diisi oleh JS) -->
+            </div>
+
+            <div class="flex justify-center mt-10">
+                <button onclick="startQuiz()" class="btn-primary text-white font-bold py-3 px-8 rounded-full text-xl uppercase tracking-wider transition duration-300">
+                    <span data-lucide="brain-circuit" class="inline-block w-6 h-6 mr-2"></span>
+                    Mulai Game Evaluasi (30 Soal)
+                </button>
+            </div>
+        </div>
+
+        <!-- AREA DETAIL MATERI (Modal/Overlay) -->
+        <div id="material-detail" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-3xl p-6 md:p-10 max-w-2xl w-full card-shadow relative">
+                <button onclick="closeMaterialDetail()" class="absolute top-4 right-4 text-gray-500 hover:text-red-500 transition">
+                    <span data-lucide="x" class="w-8 h-8"></span>
+                </button>
+                <h3 id="detail-title" class="text-3xl font-bold text-center mb-4 text-pink-600"></h3>
+                <div id="detail-content" class="text-gray-700 space-y-4">
+                    <!-- Konten detail materi akan dimuat di sini -->
+                </div>
+            </div>
+        </div>
+
+        <!-- AREA KUIS -->
+        <div id="quiz-view" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-700 border-b-4 border-red-400 pb-2">Tantangan Kuis PAI!</h2>
+                <!-- TOMBOL KEMBALI KE HALAMAN UTAMA -->
+                <button onclick="resetApp()" class="flex items-center text-sm font-semibold text-gray-600 hover:text-gray-800 transition">
+                    <span data-lucide="undo" class="inline-block w-5 h-5 mr-1"></span>
+                    Kembali ke Menu
+                </button>
+            </div>
+            
+            <div class="flex justify-between items-center mb-4 text-lg font-semibold text-gray-600">
+                <span id="question-counter">Soal 1/30</span>
+                <span class="text-xl text-yellow-600">Skor: <span id="quiz-score">0</span></span>
+            </div>
+
+            <div class="progress-bar mb-6">
+                <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="bg-yellow-100 border-l-8 border-yellow-500 rounded-xl p-6 mb-8 card-shadow">
+                <p id="question-text" class="text-2xl font-semibold text-gray-800"></p>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Pilihan Jawaban akan dimuat di sini -->
+            </div>
+            
+            <!-- Area Feedback dan Tombol Next -->
+            <div id="feedback-area" class="mt-8 text-center hidden">
+                <p id="feedback-message" class="text-2xl font-bold mb-4"></p>
+                <button onclick="nextQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full text-lg transition duration-300">
+                    Soal Selanjutnya <span data-lucide="chevron-right" class="inline-block w-5 h-5 ml-1"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- AREA HASIL KUIS -->
+        <div id="result-view" class="hidden text-center p-10 bg-green-50 rounded-3xl card-shadow">
+            <h2 class="text-5xl font-extrabold text-green-600 mb-4">🎉 Selamat! Kuis Selesai! 🎉</h2>
+            <p class="text-3xl text-gray-700 mb-6">Skor Akhir Kamu:</p>
+            <p id="final-score" class="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-500 mb-8"></p>
+            
+            <p id="result-message" class="text-xl text-gray-600 mb-10"></p>
+
+            <button onclick="resetApp()" class="btn-primary text-white font-bold py-3 px-8 rounded-full text-lg uppercase tracking-wider">
+                <span data-lucide="home" class="inline-block w-6 h-6 mr-2"></span>
+                Kembali ke Dashboard
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Inisialisasi Lucide Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderMaterialCards();
+        });
+
+        const state = {
+            currentView: 'main',
+            currentQuestionIndex: 0,
+            score: 0,
+            quizInProgress: false
+        };
+
+        const materialData = [
+            {
+                id: 1,
+                title: "Bab 1: Mari Kita Mengaji dan Mengkaji Q.S. Al-Ḥujurāt/49:13 dan Hadis tentang Keragaman",
+                icon: "users-round",
+                color: "bg-indigo-100 border-indigo-500",
+                ringkasan: "Dasar keragaman dalam Islam adalah Q.S. Al-Hujurat/49:13. Allah menciptakan kita bersuku-suku untuk saling mengenal (berta'aruf). Yang paling mulia di sisi Allah adalah yang paling bertakwa.",
+                steps: [
+                    "Baca dan perhatikan arti Q.S. Al-Hujurat/49:13. Pahami bahwa Allah menciptakan kita bersuku-suku dan berbangsa-bangsa.",
+                    "Pahami tujuan keragaman: Untuk saling mengenal (berta'aruf), bukan untuk saling mengejek.",
+                    "Amalkan sikap menghargai dan bertoleransi terhadap teman yang berbeda suku, budaya, atau agama."
+                ],
+                meaning: "Keragaman adalah anugerah dari Allah SWT. Kita harus saling menghargai karena yang paling mulia di sisi-Nya adalah yang paling bertakwa (paling baik amalnya)."
+            },
+            {
+                id: 2,
+                title: "Bab 2: Teladan Mulia Asmaulhusna (Al-Malik, Al-Aziz, Al-Quddus, As-Salam dan Al-Mu’min)",
+                icon: "crown",
+                color: "bg-pink-100 border-pink-500",
+                ringkasan: "Meneladani 5 Asmaulhusna: Al-Malik (Maha Merajai), Al-Aziz (Maha Perkasa), Al-Quddus (Maha Suci), As-Salam (Maha Pemberi Keselamatan), dan Al-Mu’min (Maha Pemberi Keamanan).",
+                steps: [
+                    "Hafalkan 5 Asmaulhusna: Al-Malik (Maha Merajai), Al-Aziz (Maha Perkasa), Al-Quddus (Maha Suci), As-Salam (Maha Pemberi Keselamatan), dan Al-Mu'min (Maha Pemberi Keamanan).",
+                    "Pikirkan cara meneladani: Contoh, meneladani As-Salam dengan tidak bertengkar dan berbuat baik.",
+                    "Yakinlah bahwa Allah selalu Maha Kuasa (Al-Aziz) dan Maha Mengawasi (terkait Al-Mu'min)."
+                ],
+                meaning: "Dengan meneladani Asmaulhusna, hati kita menjadi lebih tenang, sikap kita menjadi lebih mulia, dan kita selalu ingat akan keagungan Allah SWT."
+            },
+            {
+                id: 3,
+                title: "Bab 3: Indahnya Saling Menghargai dalam Keragaman",
+                icon: "hand-heart",
+                color: "bg-green-100 border-green-500",
+                ringkasan: "Fokus pada pengamalan sikap toleransi (tasāmuh), rukun, dan damai dalam kehidupan sehari-hari. Menghargai perbedaan adalah kunci kebahagiaan.",
+                steps: [
+                    "Identifikasi keragaman yang ada di sekitar: teman beda hobi, beda pendapat, beda suku, dan beda agama.",
+                    "Latih diri untuk mendengarkan pendapat teman dengan baik (menghargai).",
+                    "Terapkan 3S (Senyum, Sapa, Salam) kepada semua orang tanpa memandang perbedaan."
+                ],
+                meaning: "Saling menghargai membuat kita hidup rukun. Kerukunan adalah kunci kedamaian dan kebahagiaan, baik di rumah, sekolah, maupun lingkungan masyarakat."
+            },
+            {
+                id: 4,
+                title: "Bab 4: Menyambut Usia Balig",
+                icon: "user-up",
+                color: "bg-yellow-100 border-yellow-500",
+                ringkasan: "Memahami tanda-tanda balig (mimpi basah atau haid). Setelah balig, semua amal dicatat sebagai pahala atau dosa, sehingga wajib menjalankan salat, puasa, dan menutup aurat.",
+                steps: [
+                    "Kenali tanda-tanda Balig (Mimpi Basah untuk Laki-laki dan Haid/Menstruasi untuk Perempuan).",
+                    "Pahami tanggung jawab baru: Setelah balig, semua amal (baik dan buruk) dicatat sebagai pahala atau dosa.",
+                    "Pelajari kewajiban seperti: Salat lima waktu, puasa Ramadan, dan menutup aurat dengan sempurna."
+                ],
+                meaning: "Usia balig adalah momen penting di mana kita mulai dihitung sebagai mukalaf (orang yang wajib menjalankan syariat). Ini adalah awal petualangan kita sebagai Muslim dewasa yang bertanggung jawab."
+            },
+            {
+                id: 5,
+                title: "Bab 5: Kisah Hijrah Nabi Muhammad saw. ke Madinah",
+                icon: "castle",
+                color: "bg-red-100 border-red-500",
+                ringkasan: "Kisah perjuangan Nabi Muhammad saw. dan sahabat yang berhijrah dari Makkah ke Madinah. Pelajaran utama adalah pengorbanan, kesabaran, dan persaudaraan Muhajirin-Ansar.",
+                steps: [
+                    "Pahami alasan Hijrah: Umat Islam di Makkah selalu disakiti dan diperangi.",
+                    "Ingat rute dan tokoh penting: Nabi ditemani Abu Bakar, bersembunyi di Gua Tsur, dan disambut Kaum Ansar di Madinah.",
+                    "Ambil pelajaran: Hijrah mengajarkan kita tentang pengorbanan, kesabaran, dan pentingnya persaudaraan (persaudaraan Muhajirin dan Ansar)."
+                ],
+                meaning: "Kisah Hijrah adalah pelajaran tentang keberanian, pengorbanan demi agama, dan persaudaraan sejati. Kita harus mencontoh semangat Nabi dan para Sahabat!"
+            },
+        ];
+
+        const quizQuestions = [
+            // Bab 1: Keragaman & Q.S. Al-Hujurat/49:13 (Soal 1-6)
+            { q: "Ayat Al-Qur'an yang mengajarkan kita tentang keragaman suku dan bangsa adalah...", options: ["Q.S. Al-Fatihah: 1", "Q.S. Al-Hujurat: 13", "Q.S. Al-Ikhlas: 4", "Q.S. Al-Baqarah: 2"], answer: "Q.S. Al-Hujurat: 13", chapter: 1 },
+            { q: "Apa tujuan Allah menciptakan manusia berbeda-beda suku dan bangsa?", options: ["Untuk saling bersaing", "Untuk saling mengenal (berta'aruf)", "Untuk saling mengejek", "Untuk hidup sendiri-sendiri"], answer: "Untuk saling mengenal (berta'aruf)", chapter: 1 },
+            { q: "Orang yang paling mulia di sisi Allah adalah...", options: ["Yang paling kaya", "Yang paling kuat", "Yang paling bertakwa", "Yang paling pintar"], answer: "Yang paling bertakwa", chapter: 1 },
+            { q: "Jika ada teman yang kesulitan, meskipun berbeda agama, sikap kita sebaiknya...", options: ["Membiarkannya", "Mengejeknya", "Membantunya dengan ikhlas", "Menyuruh orang lain membantu"], answer: "Membantunya dengan ikhlas", chapter: 1 },
+            { q: "Keragaman suku di Indonesia harus kita sikapi dengan...", options: ["Mementingkan suku sendiri", "Saling menghargai dan toleransi", "Mencari permusuhan", "Bersikap acuh tak acuh"], answer: "Saling menghargai dan toleransi", chapter: 1 },
+            { q: "Apa makna utama dari Hadis tentang keragaman yang berkaitan dengan persaudaraan?", options: ["Kita semua bersaudara", "Kita semua pintar", "Kita semua sama", "Kita semua kaya"], answer: "Kita semua bersaudara", chapter: 1 },
+
+            // Bab 2: Asmaulhusna (Soal 7-12)
+            { q: "Nama Allah 'Al-Malik' memiliki arti...", options: ["Maha Perkasa", "Maha Suci", "Maha Merajai/Raja", "Maha Pengampun"], answer: "Maha Merajai/Raja", chapter: 2 },
+            { q: "Asmaulhusna yang berarti 'Maha Suci' adalah...", options: ["As-Salam", "Al-Quddus", "Al-Aziz", "Al-Mu'min"], answer: "Al-Quddus", chapter: 2 },
+            { q: "Jika kita selalu menyebarkan kedamaian dan tidak bertengkar, kita meneladani nama Allah...", options: ["Al-Malik", "Al-Aziz", "As-Salam", "Al-Quddus"], answer: "As-Salam", chapter: 2 },
+            { q: "Nama Allah 'Al-Aziz' memiliki arti...", options: ["Maha Merajai", "Maha Pemberi Keamanan", "Maha Perkasa", "Maha Suci"], answer: "Maha Perkasa", chapter: 2 },
+            { q: "Asmaulhusna 'Al-Mu'min' mengajarkan kita bahwa Allah adalah Maha...", options: ["Pemberi Keselamatan", "Pemberi Keamanan", "Merajai", "Pengasih"], answer: "Pemberi Keamanan", chapter: 2 },
+            { q: "Sumber keselamatan dan kesejahteraan di alam semesta adalah Allah dengan nama...", options: ["Al-Aziz", "Al-Malik", "As-Salam", "Al-Quddus"], answer: "As-Salam", chapter: 2 },
+
+            // Bab 3: Indahnya Saling Menghargai (Soal 13-18)
+            { q: "Manfaat utama dari saling menghargai di sekolah adalah...", options: ["Dapat banyak hadiah", "Hidup menjadi rukun dan damai", "Bisa sombong", "Disukai guru saja"], answer: "Hidup menjadi rukun dan damai", chapter: 3 },
+            { q: "Contoh sikap menghargai keragaman adalah...", options: ["Mengejek bahasa daerah teman", "Tidak mau berteman dengan yang berbeda", "Tidak mengejek teman yang berbeda", "Memaksa teman mengikuti pendapat kita"], answer: "Tidak mengejek teman yang berbeda", chapter: 3 },
+            { q: "Apa akibat jika kita tidak menghargai perbedaan?", options: ["Terjadi persaudaraan", "Terjadi pertengkaran/perpecahan", "Hidup menjadi tenang", "Semua masalah selesai"], answer: "Terjadi pertengkaran/perpecahan", chapter: 3 },
+            { q: "Keragaman yang ada di Indonesia meliputi...", options: ["Hanya suku dan bahasa", "Hanya pekerjaan", "Suku, agama, dan budaya", "Hanya makanan kesukaan"], answer: "Suku, agama, dan budaya", chapter: 3 },
+            { q: "Istilah dalam Islam untuk sikap saling menghargai pendapat orang lain saat diskusi adalah...", options: ["Ikhlas", "Syukur", "Tasāmuh (Toleransi)", "Tawakal"], answer: "Tasāmuh (Toleransi)", chapter: 3 },
+            { q: "Saat teman berbeda agama sedang beribadah, kita harus...", options: ["Ikut beribadah", "Menghormati dan tidak mengganggu", "Mengajaknya bermain", "Membuat keributan"], answer: "Menghormati dan tidak mengganggu", chapter: 3 },
+            
+            // Bab 4: Menyambut Usia Balig (Soal 19-24)
+            { q: "Tanda balig bagi anak laki-laki menurut ajaran Islam adalah...", options: ["Suara menjadi nyaring", "Gigi tanggal", "Mimpi basah", "Suka membaca"], answer: "Mimpi basah", chapter: 4 },
+            { q: "Tanda balig bagi anak perempuan menurut ajaran Islam adalah...", options: ["Tinggi badan bertambah", "Haid/Menstruasi", "Rambut panjang", "Pintar memasak"], answer: "Haid/Menstruasi", chapter: 4 },
+            { q: "Setelah balig, kewajiban utama yang harus kita kerjakan adalah...", options: ["Tidur sepanjang hari", "Makan sepuasnya", "Salat lima waktu", "Bermain game"], answer: "Salat lima waktu", chapter: 4 },
+            { q: "Sebelum balig, jika kita melakukan amal buruk, amal tersebut...", options: ["Dicatat sebagai dosa besar", "Tidak dicatat sebagai dosa", "Dicatat sebagai pahala", "Dicatat setengah dosa"], answer: "Tidak dicatat sebagai dosa", chapter: 4 },
+            { q: "Satu hal penting yang harus mulai kita perhatikan saat sudah balig adalah...", options: ["Mengoleksi mainan", "Berpakaian menutup aurat", "Bersekolah lebih jauh", "Sering marah-marah"], answer: "Berpakaian menutup aurat", chapter: 4 },
+            { q: "Apa istilah dalam Islam untuk masa kedewasaan atau wajib menjalankan syariat?", options: ["Aqil", "Balig", "Tamzis", "Tamyiz"], answer: "Balig", chapter: 4 },
+
+            // Bab 5: Kisah Hijrah Nabi Muhammad saw. ke Madinah (Soal 25-30)
+            { q: "Nabi Muhammad saw. berhijrah dari kota...", options: ["Jeddah", "Madinah", "Makkah", "Thaif"], answer: "Makkah", chapter: 5 },
+            { q: "Kota tujuan hijrah Nabi Muhammad saw. adalah...", options: ["Yaman", "Madinah/Yatsrib", "Palestina", "Syam"], answer: "Madinah/Yatsrib", chapter: 5 },
+            { q: "Siapa sahabat yang menemani Nabi hijrah dan bersembunyi di Gua Tsur?", options: ["Umar bin Khattab", "Ali bin Abi Thalib", "Abu Bakar Ash-Shiddiq", "Utsman bin Affan"], answer: "Abu Bakar Ash-Shiddiq", chapter: 5 },
+            { q: "Apa nama gua tempat Nabi dan sahabat bersembunyi saat hijrah?", options: ["Gua Hira", "Gua Tsur", "Gua Kahfi", "Gua Gar"], answer: "Gua Tsur", chapter: 5 },
+            { q: "Apa yang pertama kali dibangun Nabi setelah sampai di Madinah?", options: ["Pasar", "Rumah", "Masjid", "Benteng"], answer: "Masjid", chapter: 5 },
+            { q: "Apa julukan bagi penduduk asli Madinah yang menyambut Nabi dengan gembira?", options: ["Kaum Quraisy", "Kaum Muhajirin", "Kaum Ansar", "Kaum Badui"], answer: "Kaum Ansar", chapter: 5 },
+        ];
+
+        // --- Fungsi Utama UI dan Logic ---
+
+        function renderMaterialCards() {
+            const container = document.getElementById('card-grid');
+            container.innerHTML = materialData.map(item => `
+                <div onclick="showMaterialDetail(${item.id})" class="card-shadow p-6 rounded-2xl ${item.color} border-b-4 cursor-pointer flex flex-col items-center text-center">
+                    <span data-lucide="${item.icon}" class="w-12 h-12 text-${item.icon === 'crown' ? 'pink' : item.icon === 'users-round' ? 'indigo' : item.icon === 'hand-heart' ? 'green' : item.icon === 'user-up' ? 'yellow' : 'red'}-600 mb-4"></span>
+                    <h4 class="text-xl font-bold text-gray-800 mb-2">${item.title.split(': ')[0]}</h4>
+                    <p class="text-sm text-gray-600">${item.title.split(': ')[1]}</p>
+                    <button class="mt-4 text-xs font-semibold text-white bg-gray-500 py-1 px-3 rounded-full hover:bg-gray-600 transition">Lihat Detail</button>
+                </div>
+            `).join('');
+            lucide.createIcons(); // Inisialisasi ikon setelah konten dimuat
+        }
+
+        function showMaterialDetail(id) {
+            const item = materialData.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('detail-title').textContent = item.title;
+            
+            const content = `
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-bold text-blue-600 flex items-center mb-2"><span data-lucide="info" class="w-5 h-5 mr-2"></span> Ringkasan Materi:</h4>
+                    <p>${item.ringkasan}</p>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <h4 class="font-bold text-purple-600 flex items-center mb-2"><span data-lucide="list-ordered" class="w-5 h-5 mr-2"></span> Langkah-Langkah Pengolahan:</h4>
+                    <ol class="list-decimal list-inside space-y-1">
+                        ${item.steps.map(step => `<li class="text-sm">${step}</li>`).join('')}
+                    </ol>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-lg">
+                    <h4 class="font-bold text-orange-600 flex items-center mb-2"><span data-lucide="gem" class="w-5 h-5 mr-2"></span> Temukan Makna:</h4>
+                    <p class="italic text-base">${item.meaning}</p>
+                </div>
+            `;
+            document.getElementById('detail-content').innerHTML = content;
+            lucide.createIcons();
+            document.getElementById('material-detail').classList.remove('hidden');
+        }
+
+        function closeMaterialDetail() {
+            document.getElementById('material-detail').classList.add('hidden');
+        }
+
+        function startQuiz() {
+            state.quizInProgress = true;
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            updateView('quiz');
+            loadQuestion();
+        }
+
+        function updateView(view) {
+            document.getElementById('main-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('material-detail').classList.add('hidden'); // Ensure modal is closed
+
+            state.currentView = view;
+            document.getElementById(`${view}-view`).classList.remove('hidden');
+        }
+
+        function loadQuestion() {
+            if (state.currentQuestionIndex >= quizQuestions.length) {
+                showResult();
+                return;
+            }
+
+            const currentQ = quizQuestions[state.currentQuestionIndex];
+            const qNumber = state.currentQuestionIndex + 1;
+            const totalQ = quizQuestions.length;
+
+            document.getElementById('question-counter').textContent = `Soal ${qNumber}/${totalQ}`;
+            document.getElementById('quiz-score').textContent = state.score;
+            document.getElementById('question-text').textContent = currentQ.q;
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('feedback-message').textContent = '';
+            
+            // Update progress bar
+            const progress = (qNumber - 1) / totalQ * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Randomize options
+            const shuffledOptions = [...currentQ.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, currentQ.answer);
+                button.className = 'option-btn bg-white hover:bg-blue-100 text-gray-800 font-semibold py-3 px-4 rounded-xl border-2 border-blue-400 text-left transition duration-150 card-shadow text-base md:text-lg';
+                optionsContainer.appendChild(button);
+            });
+
+            // Re-enable all buttons
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false);
+        }
+
+        function checkAnswer(selectedOption, correctAnswer) {
+            // Disable all buttons after selection
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackMessage = document.getElementById('feedback-message');
+            let isCorrect = selectedOption === correctAnswer;
+
+            // Find and style buttons
+            optionsContainer.querySelectorAll('button').forEach(btn => {
+                if (btn.textContent === correctAnswer) {
+                    btn.className = btn.className.replace('bg-white', 'bg-green-200').replace('border-blue-400', 'border-green-600');
+                    btn.classList.add('ring-4', 'ring-green-300');
+                } else if (btn.textContent === selectedOption) {
+                    btn.className = btn.className.replace('bg-white', 'bg-red-200').replace('border-blue-400', 'border-red-600');
+                    btn.classList.add('ring-4', 'ring-red-300');
+                } else {
+                    btn.className = btn.className.replace('bg-white', 'bg-gray-100').replace('border-blue-400', 'border-gray-300');
+                }
+            });
+
+            if (isCorrect) {
+                state.score++;
+                feedbackMessage.innerHTML = '<span class="text-green-600">👍 HEBAT! Jawabanmu Benar!</span>';
+            } else {
+                feedbackMessage.innerHTML = '<span class="text-red-600">😢 Kurang Tepat! Jawaban Benar ditandai hijau.</span>';
+            }
+
+            document.getElementById('quiz-score').textContent = state.score;
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            state.currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResult() {
+            // Final progress update
+            document.getElementById('progress-fill').style.width = `100%`;
+            
+            const finalScoreElement = document.getElementById('final-score');
+            finalScoreElement.textContent = state.score;
+            
+            const percentage = (state.score / quizQuestions.length) * 100;
+            const resultMessage = document.getElementById('result-message');
+
+            if (percentage >= 80) {
+                resultMessage.textContent = `Nilai kamu sempurna! Kamu benar-benar menguasai materi PAI Kelas 4!`;
+            } else if (percentage >= 60) {
+                resultMessage.textContent = `Kerja bagus! Kamu sudah memahami sebagian besar materi. Coba ulangi kuis untuk mendapatkan skor terbaik!`;
+            } else {
+                resultMessage.textContent = `Jangan menyerah! Ayo ulangi lagi materi dan kuisnya. Belajar itu menyenangkan!`;
+            }
+
+            updateView('result');
+        }
+
+        function resetApp() {
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.quizInProgress = false;
+            updateView('main');
+        }
+    </script>
+</body>
+</html>
